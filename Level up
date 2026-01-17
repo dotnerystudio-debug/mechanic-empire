@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEVEL UP - Gaming Empire Simulator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --neon-pink: #ff2a6d;
+      --neon-blue: #05d9e8;
+      --neon-purple: #7b2cbf;
+      --neon-green: #39ff14;
+      --neon-yellow: #f5d300;
+      --dark-bg: #0d0221;
+      --dark-card: #1a0a2e;
+      --dark-card-hover: #2d1b4e;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0b0;
+    }
+
+    .dark {
+      --neon-pink: #ff2a6d;
+      --neon-blue: #05d9e8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--dark-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated Background */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse at 20% 80%, rgba(123, 44, 191, 0.3) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(5, 217, 232, 0.2) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(255, 42, 109, 0.1) 0%, transparent 70%),
+        linear-gradient(180deg, #0d0221 0%, #1a0a2e 100%);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(5, 217, 232, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(5, 217, 232, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+      100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--neon-pink), var(--neon-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px rgba(255, 42, 109, 0.5);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 10px rgba(255, 42, 109, 0.5)); }
+      to { filter: drop-shadow(0 0 20px rgba(5, 217, 232, 0.8)); }
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      margin-top: 5px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    /* Main Stats Display */
+    .main-stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      padding: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: linear-gradient(135deg, var(--dark-card), rgba(123, 44, 191, 0.2));
+      border: 1px solid rgba(5, 217, 232, 0.3);
+      border-radius: 15px;
+      padding: 20px 30px;
+      text-align: center;
+      min-width: 150px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(5, 217, 232, 0.1), transparent);
+      animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+      100% { left: 100%; }
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--neon-green);
+      margin-top: 5px;
+    }
+
+    .stat-value.money {
+      color: var(--neon-green);
+    }
+
+    .stat-value.level {
+      color: var(--neon-blue);
+    }
+
+    .stat-value.rate {
+      color: var(--neon-yellow);
+    }
+
+    /* Click Area */
+    .click-section {
+      display: flex;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .click-button {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--neon-purple), var(--neon-pink));
+      border: 4px solid var(--neon-blue);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      color: white;
+      text-transform: uppercase;
+      transition: all 0.1s ease;
+      box-shadow:
+        0 0 30px rgba(255, 42, 109, 0.5),
+        0 0 60px rgba(123, 44, 191, 0.3),
+        inset 0 0 30px rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .click-button:hover {
+      transform: scale(1.05);
+      box-shadow:
+        0 0 50px rgba(255, 42, 109, 0.7),
+        0 0 80px rgba(123, 44, 191, 0.5),
+        inset 0 0 30px rgba(255, 255, 255, 0.2);
+    }
+
+    .click-button:active {
+      transform: scale(0.95);
+    }
+
+    .click-button i {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .click-value {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    /* Floating Numbers */
+    .float-number {
+      position: absolute;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      color: var(--neon-green);
+      pointer-events: none;
+      animation: floatUp 1s ease-out forwards;
+      z-index: 100;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+    }
+
+    /* Income Streams */
+    .streams-section {
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      color: var(--neon-blue);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      color: var(--neon-pink);
+    }
+
+    .streams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
+    }
+
+    .stream-card {
+      background: linear-gradient(135deg, var(--dark-card), rgba(26, 10, 46, 0.8));
+      border: 1px solid rgba(123, 44, 191, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .stream-card.locked {
+      opacity: 0.5;
+      filter: grayscale(0.5);
+    }
+
+    .stream-card:not(.locked):hover {
+      border-color: var(--neon-blue);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(5, 217, 232, 0.2);
+    }
+
+    .stream-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .stream-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .stream-icon.streaming { background: linear-gradient(135deg, #9146ff, #6441a5); }
+    .stream-icon.youtube { background: linear-gradient(135deg, #ff0000, #cc0000); }
+    .stream-icon.esports { background: linear-gradient(135deg, #f5d300, #ffa500); }
+    .stream-icon.merch { background: linear-gradient(135deg, #39ff14, #00cc00); }
+    .stream-icon.sponsor { background: linear-gradient(135deg, #05d9e8, #0099cc); }
+    .stream-icon.coaching { background: linear-gradient(135deg, #ff2a6d, #cc0044); }
+
+    .stream-info h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+
+    .stream-info p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .stream-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+    }
+
+    .stream-stats span {
+      color: var(--neon-green);
+      font-weight: 700;
+    }
+
+    .stream-level {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .level-bar {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .level-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .level-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      color: var(--neon-blue);
+      min-width: 50px;
+    }
+
+    .upgrade-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .upgrade-btn.available {
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+      color: white;
+    }
+
+    .upgrade-btn.available:hover {
+      transform: scale(1.02);
+      box-shadow: 0 5px 20px rgba(255, 42, 109, 0.4);
+    }
+
+    .upgrade-btn.locked {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+
+    .lock-overlay {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      color: var(--neon-yellow);
+    }
+
+    /* Achievements */
+    .achievements-section {
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .achievements-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .achievement {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      background: var(--dark-card);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .achievement.unlocked {
+      border-color: var(--neon-yellow);
+      box-shadow: 0 0 20px rgba(245, 211, 0, 0.3);
+      animation: achievePulse 2s infinite;
+    }
+
+    .achievement.locked {
+      opacity: 0.3;
+      filter: grayscale(1);
+    }
+
+    @keyframes achievePulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(245, 211, 0, 0.3); }
+      50% { box-shadow: 0 0 30px rgba(245, 211, 0, 0.6); }
+    }
+
+    .achievement-tooltip {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark-card);
+      border: 1px solid var(--neon-blue);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 10;
+    }
+
+    .achievement:hover .achievement-tooltip {
+      opacity: 1;
+    }
+
+    /* AI Advisor */
+    .advisor-section {
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .advisor-card {
+      background: linear-gradient(135deg, var(--dark-card), rgba(5, 217, 232, 0.1));
+      border: 1px solid var(--neon-blue);
+      border-radius: 15px;
+      padding: 25px;
+    }
+
+    .advisor-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .advisor-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .advisor-info h3 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--neon-blue);
+    }
+
+    .advisor-info p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .advisor-message {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+      min-height: 80px;
+      line-height: 1.6;
+    }
+
+    .advisor-message.loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .loading-dots span {
+      width: 10px;
+      height: 10px;
+      background: var(--neon-blue);
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    .advisor-btn {
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      color: white;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    .advisor-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 20px rgba(5, 217, 232, 0.4);
+    }
+
+    .advisor-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Prestige Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, var(--dark-card), var(--dark-bg));
+      border: 2px solid var(--neon-pink);
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      transform: scale(0.8);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .modal-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      color: var(--neon-pink);
+      margin-bottom: 10px;
+    }
+
+    .modal-text {
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    .modal-btn.primary {
+      background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+      color: white;
+    }
+
+    .modal-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1001;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--dark-card);
+      border: 1px solid var(--neon-green);
+      border-radius: 10px;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+      max-width: 300px;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateX(100%); }
+    }
+
+    .toast i {
+      font-size: 1.2rem;
+      color: var(--neon-green);
+    }
+
+    .toast-text {
+      font-size: 0.9rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .logo {
+        font-size: 1.8rem;
+      }
+
+      .main-stats {
+        gap: 15px;
+      }
+
+      .stat-box {
+        padding: 15px 20px;
+        min-width: 100px;
+      }
+
+      .stat-value {
+        font-size: 1.3rem;
+      }
+
+      .click-button {
+        width: 150px;
+        height: 150px;
+      }
+
+      .click-button i {
+        font-size: 2.5rem;
+      }
+
+      .streams-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .achievement {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+      }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--dark-bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--neon-purple);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--neon-pink);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-animation"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <h1 class="logo">LEVEL UP</h1>
+    <p class="subtitle">Gaming Empire Simulator</p>
+  </header>
+
+  <!-- Main Stats -->
+  <section class="main-stats">
+    <div class="stat-box">
+      <div class="stat-label">Total Earnings</div>
+      <div class="stat-value money" id="totalMoney">$0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Empire Level</div>
+      <div class="stat-value level" id="empireLevel">1</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Per Second</div>
+      <div class="stat-value rate" id="perSecond">$0/s</div>
+    </div>
+  </section>
+
+  <!-- Click Section -->
+  <section class="click-section">
+    <button class="click-button" id="clickBtn">
+      <i class="fas fa-gamepad"></i>
+      <span>GRIND</span>
+      <span class="click-value" id="clickValue">+$1</span>
+    </button>
+  </section>
+
+  <!-- Income Streams -->
+  <section class="streams-section">
+    <h2 class="section-title"><i class="fas fa-chart-line"></i> Income Streams</h2>
+    <div class="streams-grid" id="streamsGrid"></div>
+  </section>
+
+  <!-- Achievements -->
+  <section class="achievements-section">
+    <h2 class="section-title"><i class="fas fa-trophy"></i> Achievements</h2>
+    <div class="achievements-grid" id="achievementsGrid"></div>
+  </section>
+
+  <!-- AI Advisor -->
+  <section class="advisor-section">
+    <div class="advisor-card">
+      <div class="advisor-header">
+        <div class="advisor-avatar">🤖</div>
+        <div class="advisor-info">
+          <h3>AI Business Advisor</h3>
+          <p>Get personalized tips to grow your gaming empire</p>
+        </div>
+      </div>
+      <div class="advisor-message" id="advisorMessage">
+        Click the button below to get expert advice on growing your gaming career and maximizing your income streams!
+      </div>
+      <button class="advisor-btn" id="advisorBtn">
+        <i class="fas fa-lightbulb"></i> Get Advice
+      </button>
+    </div>
+  </section>
+
+  <!-- Prestige Modal -->
+  <div class="modal-overlay" id="prestigeModal">
+    <div class="modal-content">
+      <div class="modal-icon">🚀</div>
+      <h2 class="modal-title">PRESTIGE READY!</h2>
+      <p class="modal-text">
+        Reset your progress for a <strong style="color: var(--neon-pink);">2x permanent multiplier</strong>!
+        Your current prestige level: <span id="prestigeLevel">0</span>
+      </p>
+      <div class="modal-buttons">
+        <button class="modal-btn secondary" id="closeModal">Not Yet</button>
+        <button class="modal-btn primary" id="doPrestige">PRESTIGE!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // Dark mode detection
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+      if (event.matches) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    });
+
+    // Game State
+    const gameState = {
+      money: 0,
+      totalEarned: 0,
+      clickValue: 1,
+      perSecond: 0,
+      empireLevel: 1,
+      prestigeLevel: 0,
+      prestigeMultiplier: 1,
+      streams: [
+        { id: 'streaming', name: 'Twitch Streaming', icon: 'fa-twitch', iconClass: 'streaming', desc: 'Go live and earn donations', baseCost: 50, baseIncome: 1, level: 0, unlockLevel: 1 },
+        { id: 'youtube', name: 'YouTube Channel', icon: 'fa-youtube', iconClass: 'youtube', desc: 'Upload gaming content', baseCost: 200, baseIncome: 3, level: 0, unlockLevel: 2 },
+        { id: 'esports', name: 'Esports Career', icon: 'fa-trophy', iconClass: 'esports', desc: 'Compete in tournaments', baseCost: 1000, baseIncome: 10, level: 0, unlockLevel: 3 },
+        { id: 'merch', name: 'Merch Store', icon: 'fa-tshirt', iconClass: 'merch', desc: 'Sell branded merchandise', baseCost: 5000, baseIncome: 25, level: 0, unlockLevel: 5 },
+        { id: 'sponsor', name: 'Sponsorships', icon: 'fa-handshake', iconClass: 'sponsor', desc: 'Brand partnerships', baseCost: 25000, baseIncome: 100, level: 0, unlockLevel: 8 },
+        { id: 'coaching', name: 'Pro Coaching', icon: 'fa-graduation-cap', iconClass: 'coaching', desc: 'Train upcoming players', baseCost: 100000, baseIncome: 500, level: 0, unlockLevel: 10 }
+      ],
+      achievements: [
+        { id: 'first_click', icon: '👆', name: 'First Click', desc: 'Click for the first time', unlocked: false },
+        { id: 'hundred', icon: '💯', name: 'Triple Digits', desc: 'Earn $100', unlocked: false },
+        { id: 'thousand', icon: '💰', name: 'Thousandaire', desc: 'Earn $1,000', unlocked: false },
+        { id: 'stream_start', icon: '📺', name: 'Going Live', desc: 'Start streaming', unlocked: false },
+        { id: 'diversified', icon: '📊', name: 'Diversified', desc: 'Own 3 income streams', unlocked: false },
+        { id: 'million', icon: '🤑', name: 'Millionaire', desc: 'Earn $1,000,000', unlocked: false },
+        { id: 'empire', icon: '👑', name: 'Gaming Empire', desc: 'Reach level 10', unlocked: false },
+        { id: 'prestige', icon: '🚀', name: 'Prestige', desc: 'Prestige for the first time', unlocked: false }
+      ]
+    };
+
+    // DOM Elements
+    const totalMoneyEl = document.getElementById('totalMoney');
+    const empireLevelEl = document.getElementById('empireLevel');
+    const perSecondEl = document.getElementById('perSecond');
+    const clickBtn = document.getElementById('clickBtn');
+    const clickValueEl = document.getElementById('clickValue');
+    const streamsGrid = document.getElementById('streamsGrid');
+    const achievementsGrid = document.getElementById('achievementsGrid');
+    const advisorBtn = document.getElementById('advisorBtn');
+    const advisorMessage = document.getElementById('advisorMessage');
+    const prestigeModal = document.getElementById('prestigeModal');
+    const closeModalBtn = document.getElementById('closeModal');
+    const doPrestigeBtn = document.getElementById('doPrestige');
+    const prestigeLevelEl = document.getElementById('prestigeLevel');
+    const toastContainer = document.getElementById('toastContainer');
+
+    // Format money
+    function formatMoney(amount) {
+      if (amount >= 1e12) return '$' + (amount / 1e12).toFixed(2) + 'T';
+      if (amount >= 1e9) return '$' + (amount / 1e9).toFixed(2) + 'B';
+      if (amount >= 1e6) return '$' + (amount / 1e6).toFixed(2) + 'M';
+      if (amount >= 1e3) return '$' + (amount / 1e3).toFixed(2) + 'K';
+      return '$' + Math.floor(amount);
+    }
+
+    // Show toast notification
+    function showToast(message, icon = 'fa-check-circle') {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<i class="fas ${icon}"></i><span class="toast-text">${message}</span>`;
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Create floating number
+    function createFloatNumber(x, y, value) {
+      const float = document.createElement('div');
+      float.className = 'float-number';
+      float.textContent = '+' + formatMoney(value);
+      float.style.left = x + 'px';
+      float.style.top = y + 'px';
+      document.body.appendChild(float);
+      setTimeout(() => float.remove(), 1000);
+    }
+
+    // Update display
+    function updateDisplay() {
+      totalMoneyEl.textContent = formatMoney(gameState.money);
+      empireLevelEl.textContent = gameState.empireLevel;
+      perSecondEl.textContent = formatMoney(gameState.perSecond) + '/s';
+      clickValueEl.textContent = '+' + formatMoney(gameState.clickValue);
+      prestigeLevelEl.textContent = gameState.prestigeLevel;
+    }
+
+    // Calculate per second income
+    function calculatePerSecond() {
+      let total = 0;
+      gameState.streams.forEach(stream => {
+        total += stream.baseIncome * stream.level * gameState.prestigeMultiplier;
+      });
+      gameState.perSecond = total;
+    }
+
+    // Calculate empire level
+    function calculateEmpireLevel() {
+      const totalLevels = gameState.streams.reduce((sum, s) => sum + s.level, 0);
+      gameState.empireLevel = Math.max(1, Math.floor(totalLevels / 3) + 1);
+
+      // Update click value based on empire level
+      gameState.clickValue = Math.floor(gameState.empireLevel * gameState.prestigeMultiplier);
+    }
+
+    // Check achievements
+    function checkAchievements() {
+      const a = gameState.achievements;
+
+      if (!a[0].unlocked && gameState.totalEarned > 0) {
+        a[0].unlocked = true;
+        showToast('Achievement: First Click!', 'fa-trophy');
+      }
+      if (!a[1].unlocked && gameState.totalEarned >= 100) {
+        a[1].unlocked = true;
+        showToast('Achievement: Triple Digits!', 'fa-trophy');
+      }
+      if (!a[2].unlocked && gameState.totalEarned >= 1000) {
+        a[2].unlocked = true;
+        showToast('Achievement: Thousandaire!', 'fa-trophy');
+      }
+      if (!a[3].unlocked && gameState.streams[0].level > 0) {
+        a[3].unlocked = true;
+        showToast('Achievement: Going Live!', 'fa-trophy');
+      }
+      if (!a[4].unlocked && gameState.streams.filter(s => s.level > 0).length >= 3) {
+        a[4].unlocked = true;
+        showToast('Achievement: Diversified!', 'fa-trophy');
+      }
+      if (!a[5].unlocked && gameState.totalEarned >= 1000000) {
+        a[5].unlocked = true;
+        showToast('Achievement: Millionaire!', 'fa-trophy');
+      }
+      if (!a[6].unlocked && gameState.empireLevel >= 10) {
+        a[6].unlocked = true;
+        showToast('Achievement: Gaming Empire!', 'fa-trophy');
+      }
+
+      renderAchievements();
+    }
+
+    // Render streams
+    function renderStreams() {
+      streamsGrid.innerHTML = '';
+
+      gameState.streams.forEach(stream => {
+        const isLocked = gameState.empireLevel < stream.unlockLevel;
+        const cost = Math.floor(stream.baseCost * Math.pow(1.15, stream.level));
+        const canAfford = gameState.money >= cost;
+        const income = stream.baseIncome * (stream.level + 1) * gameState.prestigeMultiplier;
+
+        const card = document.createElement('div');
+        card.className = `stream-card ${isLocked ? 'locked' : ''}`;
+        card.innerHTML = `
+          ${isLocked ? `<div class="lock-overlay"><i class="fas fa-lock"></i> Level ${stream.unlockLevel}</div>` : ''}
+          <div class="stream-header">
+            <div class="stream-icon ${stream.iconClass}">
+              <i class="fab ${stream.icon}"></i>
+            </div>
+            <div class="stream-info">
+              <h3>${stream.name}</h3>
+              <p>${stream.desc}</p>
+            </div>
+          </div>
+          <div class="stream-stats">
+            <span>Income: ${formatMoney(stream.baseIncome * stream.level * gameState.prestigeMultiplier)}/s</span>
+            <span>→ ${formatMoney(income)}/s</span>
+          </div>
+          <div class="stream-level">
+            <div class="level-bar">
+              <div class="level-fill" style="width: ${(stream.level % 10) * 10}%"></div>
+            </div>
+            <span class="level-text">Lvl ${stream.level}</span>
+          </div>
+          <button class="upgrade-btn ${isLocked || !canAfford ? 'locked' : 'available'}"
+                  data-stream="${stream.id}" ${isLocked || !canAfford ? 'disabled' : ''}>
+            ${isLocked ? 'LOCKED' : `Upgrade - ${formatMoney(cost)}`}
+          </button>
+        `;
+
+        streamsGrid.appendChild(card);
+      });
+
+      // Add click handlers
+      document.querySelectorAll('.upgrade-btn:not([disabled])').forEach(btn => {
+        btn.addEventListener('click', () => upgradeStream(btn.dataset.stream));
+      });
+    }
+
+    // Render achievements
+    function renderAchievements() {
+      achievementsGrid.innerHTML = '';
+
+      gameState.achievements.forEach(ach => {
+        const div = document.createElement('div');
+        div.className = `achievement ${ach.unlocked ? 'unlocked' : 'locked'}`;
+        div.innerHTML = `
+          ${ach.icon}
+          <div class="achievement-tooltip">
+            <strong>${ach.name}</strong><br>
+            ${ach.desc}
+          </div>
+        `;
+        achievementsGrid.appendChild(div);
+      });
+    }
+
+    // Upgrade stream
+    function upgradeStream(streamId) {
+      const stream = gameState.streams.find(s => s.id === streamId);
+      if (!stream) return;
+
+      const cost = Math.floor(stream.baseCost * Math.pow(1.15, stream.level));
+      if (gameState.money >= cost) {
+        gameState.money -= cost;
+        stream.level++;
+        calculatePerSecond();
+        calculateEmpireLevel();
+        renderStreams();
+        checkAchievements();
+        updateDisplay();
+        showToast(`${stream.name} upgraded to level ${stream.level}!`, 'fa-arrow-up');
+
+        // Check for prestige availability
+        if (gameState.empireLevel >= 15 && gameState.prestigeLevel === 0) {
+          prestigeModal.classList.add('active');
+        }
+      }
+    }
+
+    // Click handler
+    clickBtn.addEventListener('click', (e) => {
+      const value = gameState.clickValue;
+      gameState.money += value;
+      gameState.totalEarned += value;
+
+      const rect = clickBtn.getBoundingClientRect();
+      createFloatNumber(
+        rect.left + rect.width / 2 - 20,
+        rect.top,
+        value
+      );
+
+      checkAchievements();
+      updateDisplay();
+      renderStreams();
+    });
+
+    // AI Advisor
+    advisorBtn.addEventListener('click', async () => {
+      if (typeof window.Poe === 'undefined') {
+        advisorMessage.textContent = "💡 Tip: Focus on diversifying your income streams! Start with streaming, then expand to YouTube. Once you hit level 5, merch becomes very profitable. Keep grinding!";
+        return;
+      }
+
+      advisorBtn.disabled = true;
+      advisorMessage.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+      advisorMessage.classList.add('loading');
+
+      const prompt = `You are a gaming industry business advisor in a fun idle game. The player has:
+- Total earnings: ${formatMoney(gameState.totalEarned)}
+- Empire Level: ${gameState.empireLevel}
+- Income per second: ${formatMoney(gameState.perSecond)}
+- Prestige Level: ${gameState.prestigeLevel}
+- Active streams: ${gameState.streams.filter(s => s.level > 0).map(s => s.name + ' (Lvl ' + s.level + ')').join(', ') || 'None yet'}
+
+Give ONE short, fun, actionable tip (2-3 sentences max) to help them grow their gaming empire. Be encouraging and use gaming/streamer lingo. Add an emoji at the start.`;
+
+      window.Poe.registerHandler('advisor-handler', (result) => {
+        const msg = result.responses[0];
+        if (msg.status === 'error') {
+          advisorMessage.textContent = "Couldn't get advice right now. Try again!";
+          advisorMessage.classList.remove('loading');
+          advisorBtn.disabled = false;
+        } else if (msg.status === 'incomplete') {
+          advisorMessage.textContent = msg.content;
+          advisorMessage.classList.remove('loading');
+        } else if (msg.status === 'complete') {
+          advisorMessage.textContent = msg.content;
+          advisorMessage.classList.remove('loading');
+          advisorBtn.disabled = false;
+        }
+      });
+
+      try {
+        await window.Poe.sendUserMessage('@GPT-5.1 ' + prompt, {
+          handler: 'advisor-handler',
+          stream: true,
+          openChat: false
+        });
+      } catch (err) {
+        advisorMessage.textContent = "💡 Pro tip: Balance your upgrades! Don't just max one stream - diversify to maximize your empire growth!";
+        advisorMessage.classList.remove('loading');
+        advisorBtn.disabled = false;
+      }
+    });
+
+    // Prestige handlers
+    closeModalBtn.addEventListener('click', () => {
+      prestigeModal.classList.remove('active');
+    });
+
+    doPrestigeBtn.addEventListener('click', () => {
+      gameState.prestigeLevel++;
+      gameState.prestigeMultiplier = Math.pow(2, gameState.prestigeLevel);
+      gameState.money = 0;
+      gameState.streams.forEach(s => s.level = 0);
+
+      if (!gameState.achievements[7].unlocked) {
+        gameState.achievements[7].unlocked = true;
+        showToast('Achievement: Prestige!', 'fa-trophy');
+      }
+
+      calculatePerSecond();
+      calculateEmpireLevel();
+      renderStreams();
+      renderAchievements();
+      updateDisplay();
+      prestigeModal.classList.remove('active');
+      showToast(`Prestige ${gameState.prestigeLevel}! ${gameState.prestigeMultiplier}x multiplier!`, 'fa-rocket');
+    });
+
+    // Game loop
+    setInterval(() => {
+      if (gameState.perSecond > 0) {
+        gameState.money += gameState.perSecond / 10;
+        gameState.totalEarned += gameState.perSecond / 10;
+        checkAchievements();
+        updateDisplay();
+        renderStreams();
+      }
+    }, 100);
+
+    // Initialize
+    function init() {
+      renderStreams();
+      renderAchievements();
+      updateDisplay();
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
